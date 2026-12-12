@@ -180,7 +180,7 @@ trait ColocatedMappingDriver
                     $exclude = str_replace('\\', '/', $realExcludePath);
                     $current = str_replace('\\', '/', $sourceFile);
 
-                    if (strpos($current, $exclude) !== false) {
+                    if ($current === $exclude || strpos($current, $exclude . '/') === 0) {
                         continue 2;
                     }
                 }

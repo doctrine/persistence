@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Doctrine\Tests\Persistence\Mapping;
 
+use Doctrine\ColocatedExclude\Foo\Excluded;
+use Doctrine\ColocatedExclude\FooBar\Included;
 use Doctrine\Persistence\Mapping\ClassMetadata;
 use Doctrine\Persistence\Mapping\Driver\ColocatedMappingDriver;
 use Doctrine\Persistence\Mapping\Driver\MappingDriver;
@@ -12,6 +14,7 @@ use Generator;
 use PHPUnit\Framework\TestCase;
 
 use function array_values;
+use function in_array;
 
 class ColocatedMappingDriverTest extends TestCase
 {
@@ -64,6 +67,22 @@ class ColocatedMappingDriverTest extends TestCase
         self::assertSame([TestClass::class], $classes);
     }
 
+    /** @dataProvider excludePathProvider */
+    public function testGetAllClassNamesWithExcludedPath(string $excludePath): void
+    {
+        $driver = $this->createDriver(__DIR__ . '/_files/colocated_exclude');
+        $driver->addExcludePaths([$excludePath]);
+
+        self::assertSame([Included::class], $driver->getAllClassNames());
+    }
+
+    /** @return Generator<string, array{string}> */
+    public static function excludePathProvider(): Generator
+    {
+        yield 'directory' => [__DIR__ . '/_files/colocated_exclude/Foo'];
+        yield 'directory with trailing separator' => [__DIR__ . '/_files/colocated_exclude/Foo/'];
+    }
+
     /** @return Generator<string, array{string}> */
     public static function pathProvider(): Generator
     {
@@ -96,6 +115,6 @@ final class MyDriver implements MappingDriver
 
     public function isTransient(string $className): bool
     {
-        return $className !== TestClass::class;
+        return ! in_array($className, [TestClass::class, Excluded::class, Included::class], true);
     }
 }
