@@ -24,7 +24,8 @@ was extracted and eventually moved to this standalone project.
 After that, that project was itself split into several projects
 including this one.
 
-A Doctrine object mapper looks like this when implemented.
+The following example assumes that your mapper provides a configured
+``Doctrine\Persistence\ObjectManager`` instance named ``$objectManager``.
 
 .. code-block:: php
 
@@ -41,7 +42,6 @@ A Doctrine object mapper looks like this when implemented.
         // ...
     }
 
-    $objectManager = new ObjectManager();
     $userRepository = $objectManager->getRepository(User::class);
 
     $newUser = new User('jwage');
@@ -51,8 +51,10 @@ A Doctrine object mapper looks like this when implemented.
 
     $user = $objectManager->find(User::class, 1);
 
-    $objectManager->remove($user);
-    $objectManager->flush();
+    if ($user !== null) {
+        $objectManager->remove($user);
+        $objectManager->flush();
+    }
 
     $users = $userRepository->findAll();
 
@@ -67,20 +69,24 @@ The main public interface that an end user will use is the ``Doctrine\Persistenc
 
     namespace Doctrine\Persistence;
 
+    use Doctrine\Persistence\Mapping\ClassMetadata;
+    use Doctrine\Persistence\Mapping\ClassMetadataFactory;
+
     interface ObjectManager
     {
-        public function find($className, $id);
-        public function persist($object);
-        public function remove($object);
-        public function clear();
-        public function detach($object);
-        public function refresh($object);
-        public function flush();
-        public function getRepository($className);
-        public function getClassMetadata($className);
-        public function getMetadataFactory();
-        public function initializeObject($obj);
-        public function contains($object);
+        public function find(string $className, mixed $id): object|null;
+        public function persist(object $object): void;
+        public function remove(object $object): void;
+        public function clear(): void;
+        public function detach(object $object): void;
+        public function refresh(object $object): void;
+        public function flush(): void;
+        public function getRepository(string $className): ObjectRepository;
+        public function getClassMetadata(string $className): ClassMetadata;
+        public function getMetadataFactory(): ClassMetadataFactory;
+        public function initializeObject(object $obj): void;
+        public function isUninitializedObject(mixed $value): bool;
+        public function contains(object $object): bool;
     }
 
 ObjectRepository
