@@ -310,6 +310,27 @@ Your class in ``App\Model\User`` would look like the following.
         }
     }
 
+MappingDriverChain
+------------------
+
+When several drivers handle different namespaces, register each driver with a
+class name prefix. Both ``loadMetadataForClass()`` and ``isTransient()`` use the
+first matching prefix in registration order.
+
+For example, the prefix ``App\Entity`` also matches ``App\EntityFoo\User``.
+Include the trailing namespace separator to keep the two namespaces distinct:
+
+.. code-block:: php
+
+    use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
+
+    $chain = new MappingDriverChain();
+    $chain->addDriver($entityDriver, 'App\\Entity\\');
+    $chain->addDriver($entityFooDriver, 'App\\EntityFoo\\');
+
+With these prefixes, ``App\Entity\User`` and ``App\Entity\Nested\User`` go to
+``$entityDriver``, while ``App\EntityFoo\User`` goes to ``$entityFooDriver``.
+
 Reflection
 ==========
 
